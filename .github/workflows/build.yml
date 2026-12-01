@@ -1,0 +1,37 @@
+
+name: Build ODISITY Kit
+
+on:
+  push:
+    paths:
+      - 'ODISITY-Kit-Source.zip'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Extract project
+        run: unzip -o ODISITY-Kit-Source.zip -d extracted
+
+      - name: Build plugin
+        run: mvn -f extracted/odisity-kit/pom.xml package
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: ODISITY-Kit
+          path: extracted/odisity-kit/target/*.jar
+          
